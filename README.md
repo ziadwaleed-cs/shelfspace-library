@@ -11,3 +11,14 @@ Core domain model and in-memory service for a library lending system.
 ## How to run tests
 pip install pytest
 pytest -v 
+## Week 2 - ShelfSpace API
+
+A FastAPI library system with search, ranking, checkout, return, and overdue loans.
+
+### Run
+```bash
+pip install fastapi uvicorn pytest
+py -m uvicorn main:app --reload 
+### Endpoints
+- GET /books
+- POST /checkout
