@@ -22,3 +22,7 @@ py -m uvicorn main:app --reload
 ### Endpoints
 - GET /books
 - POST /checkout
+- GET /books/search?q=clean
+- GET /books/{isbn}
+- POST /return/{loan_id}
+- GET /loans/overdue 
