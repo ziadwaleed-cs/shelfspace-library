@@ -11,18 +11,50 @@ Core domain model and in-memory service for a library lending system.
 ## How to run tests
 pip install pytest
 pytest -v 
-## Week 2 - ShelfSpace API
+## Week 2 - API & Search
 
-A FastAPI library system with search, ranking, checkout, return, and overdue loans.
-
-### Run
+### Run the app
 ```bash
-pip install fastapi uvicorn pytest
-py -m uvicorn main:app --reload 
-### Endpoints
-- GET /books
-- POST /checkout
-- GET /books/search?q=clean
-- GET /books/{isbn}
-- POST /return/{loan_id}
-- GET /loans/overdue 
+uvicorn main:app --reload 
+```
+Docs: http://127.0.0.1:8000/docs
+
+### Run tests
+```bash
+py -m pytest -q
+``` 
+
+### API Endpoints
+
+**GET /books**
+List all books with pagination.
+```
+GET /books?skip=0&limit=10
+GET /books?skip=10&limit=10
+```
+
+**GET /books/{id}**
+Get a single book by ID. 
+GET /books/1
+**POST /books**
+Create a new book. 
+
+{
+ "title":"Dune",
+ "author":"Frank Herbert",
+ "year":1965   
+}
+
+**PUT /books/{id}**
+Update a book by ID. 
+
+{
+ "title":"Dune",
+ "author":"Frank Herbert",
+ "year":1965   
+}
+
+**DELETE /books/{id}**
+Delete a book by ID. 
+
+DELETE /books/1

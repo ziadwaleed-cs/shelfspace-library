@@ -15,40 +15,39 @@ service = LibraryService(book_repo, copy_repo, loan_repo)
 
 def seed():
     books_data = [
-        ("Clean Code", "Robert Martin", "9780132350884"),
-        ("The Pragmatic Programmer", "David Thomas", "9780201616224"),
-        ("Design Patterns", "Erich Gamma", "9780201633610"),
-        ("Refactoring", "Martin Fowler", "9780201485677"),
-        ("Clean Architecture", "Robert Martin", "9780134494166"),
-        ("Code Complete", "Steve McConnell", "9780735619678"),
-        ("The Mythical Man-Month", "Frederick Brooks", "9780201835953"),
-        ("Introduction to Algorithms", "Thomas Cormen", "9780262033848"),
-        ("Structure and Interpretation of Computer Programs", "Harold Abelson", "9780262011532"),
-        ("You Don't Know JS", "Kyle Simpson", "9781491904244"),
-        ("Python Crash Course", "Eric Matthes", "9781593279288"),
-        ("Automate the Boring Stuff", "Al Sweigart", "9781593275990"),
-        ("Fluent Python", "Luciano Ramalho", "9781491946008"),
-        ("Effective Java", "Joshua Bloch", "9780134685991"),
-        ("Head First Design Patterns", "Eric Freeman", "9780596007126"),
-        ("The Clean Coder", "Robert Martin", "9780137081073"),
-        ("Working Effectively with Legacy Code", "Michael Feathers", "9780131177055"),
-        ("Domain-Driven Design", "Eric Evans", "9780321125217"),
-        ("Test Driven Development", "Kent Beck", "9780321146533"),
-        ("The Art of Computer Programming", "Donald Knuth", "9780201896831"),
+        ("Clean Code", "Robert C. Martin", "9780132350884", 2008),
+        ("The Pragmatic Programmer", "Andrew Hunt", "9780201616224", 1999),
+        ("Design Patterns", "Erich Gamma", "9780201633610", 1994),
+        ("Refactoring", "Martin Fowler", "9780201485677", 1999),
+        ("Introduction to Algorithms", "Thomas H. Cormen", "9780262033848", 2009),
+        ("Code Complete", "Steve McConnell", "9780735619678", 2004),
+        ("Python Crash Course", "Eric Matthes", "9781593279288", 2019),
+        ("Automate the Boring Stuff", "Al Sweigart", "9781593275990", 2015),
+        ("Effective Python", "Brett Slatkin", "9780134034287", 2015),
+        ("Fluent Python", "Luciano Ramalho", "9781491946008", 2015),
+        ("Learning Python", "Mark Lutz", "9781449355739", 2013),
+        ("Head First Python", "Paul Barry", "9781491919538", 2016),
+        ("Think Python", "Allen B. Downey", "9781491939369", 2015),
+        ("Python Tricks", "Dan Bader", "9781775093305", 2017),
+        ("Deep Learning", "Ian Goodfellow", "9780262035613", 2016),
+        ("Clean Architecture", "Robert C. Martin", "9780134494166", 2017),
+        ("The Clean Coder", "Robert C. Martin", "9780137081073", 2011),
+        ("You Don't Know JS", "Kyle Simpson", "9781491904244", 2015),
+        ("Eloquent JavaScript", "Marijn Haverbeke", "9781593279509", 2018),
+        ("Python for Data Analysis", "Wes McKinney", "9781098104030", 2022), 
+
     ]
-    for i, (title, author, isbn) in enumerate(books_data, start=1):
-        b = Book(title, author, isbn)
+    for i, (title, author, isbn, year) in enumerate(books_data, start=1):
+        b = Book(title, author, isbn, year)
         book_repo.add(b)
-        # 2 copies for each book
         copy_repo.add(Copy(f"C{i}-1", b, True))
         copy_repo.add(Copy(f"C{i}-2", b, True))
-    # Make Clean Code have 1 available / 1 borrowed to keep old behaviour
-    # Find second copy of Clean Code and mark unavailable
     for c in copy_repo.list():
         if c.book.isbn == "9780132350884" and c.copy_id == "C1-2":
             c.is_available = False
 
-seed()
+seed() 
+
 
 def copies_for(isbn: str):
     return [c for c in copy_repo.list() if c.book.isbn == isbn]
@@ -63,7 +62,7 @@ def get_books(
     available_only: bool = False,
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
-    sort_by: str = Query("title",pattern="^(title|author|isbn)$"),
+    sort_by: str = Query("title",pattern="^(title|author|isbn|year)$"),
     sort_order: str = Query("asc",pattern="^(asc|desc)$"),
 ):
     if available_only:

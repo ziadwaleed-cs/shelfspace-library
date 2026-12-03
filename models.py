@@ -18,6 +18,7 @@ class Book:
     title: str
     author: str
     isbn: str
+    year: int = 0
 
 @dataclass
 class Copy:
