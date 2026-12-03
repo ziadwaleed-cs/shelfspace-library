@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 from datetime import date
 from models import Book, Copy
@@ -58,7 +58,14 @@ class CheckoutRequest(BaseModel):
     borrower_name: str
 
 @app.get("/books")
-def get_books(q: str = "", available_only: bool = False):
+def get_books(
+    q: str = "",
+    available_only: bool = False,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=100),
+    sort_by: str = Query("title",pattern="^(title|author|isbn)$"),
+    sort_order: str = Query("asc",pattern="^(asc|desc)$"),
+):
     if available_only:
         books = list_available_books(book_repo, copy_repo)
         if q:
@@ -67,6 +74,10 @@ def get_books(q: str = "", available_only: bool = False):
             books = [b for b in books if b.isbn in matched_isbns]
     else:
         books = search_books(book_repo, q)
+    reverse = sort_order == "desc"
+    books = sorted(books, key=lambda b: getattr(b, sort_by), reverse=reverse)    
+    start = (page - 1) * page_size
+    books = books[start:start + page_size]   
     return [
         {
             "title": b.title,
