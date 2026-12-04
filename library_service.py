@@ -45,3 +45,22 @@ class LibraryService:
 
     def list_overdue(self, today: date):
         return [l for l in self._loan_repo.list() if not l.returned and l.due_date < today]
+    def search_books(self, query: str):
+        q = query.lower().strip()
+        if not q:
+            return self._book_repo.list()
+
+        scored = []
+        for b in self._book_repo.list():
+            score = 0
+            if b.title.lower() == q:
+                score += 10
+            if q in b.title.lower():
+                score += 5
+            if q in b.author.lower():
+                score += 3
+            if score > 0:
+                scored.append((score, b))
+
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [b for _, b in scored[:10]] 

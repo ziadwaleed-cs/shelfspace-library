@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI
 from pydantic import BaseModel
 from datetime import date
 from models import Book, Copy
@@ -56,27 +56,34 @@ class CheckoutRequest(BaseModel):
     isbn: str
     borrower_name: str
 
+from fastapi import Query
+
+from fastapi import HTTPException
+
 @app.get("/books")
-def get_books(
-    q: str = "",
-    available_only: bool = False,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(10, ge=1, le=100),
-    sort_by: str = Query("title",pattern="^(title|author|isbn|year)$"),
-    sort_order: str = Query("asc",pattern="^(asc|desc)$"),
-):
-    if available_only:
-        books = list_available_books(book_repo, copy_repo)
-        if q:
-            all_matched = search_books(book_repo, q)
-            matched_isbns = {b.isbn for b in all_matched}
-            books = [b for b in books if b.isbn in matched_isbns]
+def get_books(q: str = "", available_only: bool = False, page: int = 1, page_size: int = 10, sort_by: str = "title", sort_order: str = "asc"):
+    # validation يدوي عشان يرجع 422 زي التستات
+    if page < 1 or page_size < 1 or page_size > 100:
+        raise HTTPException(status_code=422, detail="Invalid pagination")
+    if sort_by not in ["title", "author", "isbn"]:
+        raise HTTPException(status_code=422, detail="Invalid sort_by")
+    if sort_order not in ["asc", "desc"]:
+        raise HTTPException(status_code=422, detail="Invalid sort_order")
+
+    if q:
+        books = service.search_books(q)
     else:
-        books = search_books(book_repo, q)
-    reverse = sort_order == "desc"
-    books = sorted(books, key=lambda b: getattr(b, sort_by), reverse=reverse)    
+        books = book_repo.list()
+
+    if available_only:
+        books = [b for b in books if any(c.is_available and c.book.isbn == b.isbn for c in copy_repo.list())]
+
+    reverse = (sort_order == "desc")
+    books = sorted(books, key=lambda b: getattr(b, sort_by), reverse=reverse)
+
     start = (page - 1) * page_size
-    books = books[start:start + page_size]   
+    books = books[start:start + page_size]
+
     return [
         {
             "title": b.title,
@@ -87,10 +94,9 @@ def get_books(
         } for b in books
     ]
 
-# MUST be before /books/{isbn} or FastAPI will treat "search" as isbn
 @app.get("/books/search")
-def search_endpoint(q: str = "", available_only: bool = False):
-    return get_books(q=q, available_only=available_only)
+def search_endpoint(q: str = "", available_only: bool = False, page: int = 1, page_size: int = 10, sort_by: str = "title", sort_order: str = "asc"):
+    return get_books(q=q, available_only=available_only, page=page, page_size=page_size, sort_by=sort_by, sort_order=sort_order) 
 
 @app.get("/books/{isbn}")
 def get_book(isbn: str):
